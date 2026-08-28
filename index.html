@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>حاسبة أسعاري - عرض سعر تقديري</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --paper-bg: #FAF7F2;
+            --card-border: #DCD6CE;
+            --text-main: #251F1B;
+            --text-muted: #7D7369;
+            --bw-black: #000000;
+            --bw-white: #FFFFFF;
+            --bw-gray: #F8F8F8;
+            --radius: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--paper-bg);
+            color: var(--text-main);
+            padding: 15px 10px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .calculator-container {
+            width: 100%;
+            max-width: 750px;
+            background: var(--bw-white);
+            border-radius: 20px;
+            padding: 20px 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.04);
+            border: 1px solid var(--card-border);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            margin-top: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: var(--paper-bg);
+            color: var(--text-muted);
+            border: 1px solid var(--card-border);
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header h1 {
+            font-size: 1.6rem;
+            color: var(--text-main);
+            margin-bottom: 4px;
+            font-weight: 700;
+        }
+
+        .header .author {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 6px;
+            direction: ltr;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .section-card {
+            background: var(--paper-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 15px;
+        }
+
+        .section-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--text-main);
+        }
+
+        .grid-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 10px;
+        }
+
+        .option-btn {
+            background: #FFFFFF;
+            border: 2px solid var(--card-border);
+            color: var(--text-main);
+            padding: 12px 10px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 0.88rem;
+            width: 100%;
+            display: block;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        .option-btn.active {
+            border-color: var(--text-main);
+            background: var(--text-main);
+            color: var(--bw-white);
+            font-weight: 700;
+        }
+
+        .option-btn .subtext {
+            display: block;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+            pointer-events: none;
+        }
+
+        .option-btn.active .subtext {
+            color: var(--card-border);
+        }
+
+        .input-group {
+            margin-top: 12px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        select, input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 11px;
+            border-radius: 10px;
+            border: 1px solid var(--card-border);
+            outline: none;
+            font-size: 0.9rem;
+            background: white;
+            color: var(--text-main);
+            -webkit-appearance: none;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        .checkbox-label input {
+            accent-color: var(--text-main);
+            width: 18px;
+            height: 18px;
+        }
+
+        .dynamic-panel {
+            display: none;
+        }
+
+        .result-box {
+            background: var(--text-main);
+            color: var(--bw-white);
+            border-radius: var(--radius);
+            padding: 20px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .result-title {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            margin-bottom: 4px;
+        }
+
+        .result-price {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--bw-white);
+        }
+
+        .result-currency {
+            font-size: 0.9rem;
+            font-weight: 400;
+        }
+
+        .export-btn {
+            background: white;
+            color: var(--text-main);
+            border: none;
+            padding: 14px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            margin-top: 15px;
+            width: 100%;
+            display: block;
+            touch-action: manipulation;
+        }
+
+        /* --- تنسيقات الفاتورة المصدرة --- */
+        .invoice-wrapper {
+            display: none;
+            margin-top: 25px;
+            background: var(--bw-white);
+            border: 2px solid var(--bw-black);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .invoice-wrapper.active {
+            display: block;
+        }
+
+        .invoice-header {
+            text-align: center;
+            border-bottom: 2px solid var(--bw-black);
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+        }
+
+        .invoice-header h2 {
+            font-size: 1.3rem;
+            color: var(--bw-black);
+        }
+
+        .invoice-parties {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 480px) {
+            .invoice-parties { grid-template-columns: 1fr; }
+        }
+
+        .party-box label {
+            display: block;
+            font-weight: bold;
+            font-size: 0.78rem;
+            margin-bottom: 4px;
+        }
+
+        .invoice-section-title {
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: var(--bw-black);
+            margin-bottom: 8px;
+            border-right: 4px solid var(--bw-black);
+            padding-right: 8px;
+        }
+
+        .summary-list {
+            background: var(--bw-gray);
+            border: 1px solid var(--bw-black);
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            margin-bottom: 12px;
+            direction: rtl;
+            text-align: right;
+            unicode-bidi: isolate;
+        }
+
+        .summary-list > div {
+            direction: rtl;
+            unicode-bidi: plaintext;
+            margin-bottom: 6px;
+        }
+
+        .summary-list > div:last-child {
+            margin-bottom: 0;
+        }
+
+        .summary-list strong {
+            display: inline-block;
+            margin-left: 5px;
+        }
+
+        .payment-box {
+            border: 1px solid var(--bw-black);
+            border-radius: 6px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+        }
+
+        /* --- إخفاء/إظهار الخانات والعناصر الخاصة بالعقد الشهري --- */
+        .retainer-only {
+            display: none !important;
+        }
+
+        .retainer-only.visible {
+            display: grid !important;
+        }
+
+        .retainer-only-block {
+            display: none !important;
+        }
+
+        .retainer-only-block.visible {
+            display: block !important;
+        }
+
+        /* --- قسم ساعات العمل المتفق عليها --- */
+        .working-hours-section {
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 12px;
+            background: var(--bw-gray);
+        }
+
+        .working-hours-section .section-label {
+            display: block;
+            font-weight: 700;
+            font-size: 0.82rem;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .working-hours-options {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .working-hours-options label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        .working-hours-options input[type="radio"] {
+            accent-color: var(--text-main);
+            width: 16px;
+            height: 16px;
+        }
+
+        #customHoursInputContainer {
+            display: none;
+            margin-top: 10px;
+        }
+
+        #customHoursInputContainer.visible {
+            display: block;
+        }
+
+        /* --- الصفحة الثانية: الشروط والتوقيعات --- */
+        .page-two-container {
+            display: none !important;
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px dashed #ccc;
+            page-break-before: always !important;
+            break-before: page !important;
+        }
+
+        .page-two-container.visible {
+            display: block !important;
+        }
+
+        .terms-container {
+            border: 1px solid var(--bw-black);
+            border-radius: 8px;
+            padding: 12px;
+            background: var(--bw-gray);
+            margin-bottom: 12px;
+        }
+
+        .term-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            background: #ffffff;
+            border: 1px solid #dcdcdc;
+            border-radius: 6px;
+            padding: 6px 8px;
+        }
+
+        .term-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .term-item textarea {
+            width: 100%;
+            padding: 4px 6px;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            border: none;
+            outline: none;
+            resize: none;
+            background: transparent;
+            color: var(--text-main);
+            font-family: inherit;
+            overflow: hidden;
+        }
+
+        .btn-remove-term {
+            background: #ff4d4d;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-add-term {
+            background: var(--bw-black);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 14px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 25px;
+            display: inline-block;
+        }
+
+        /* خانة التوقيعات */
+        .signature-grid {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 30px;
+            margin-top: 35px;
+            padding-top: 20px;
+            border-top: 1.5px dashed var(--bw-black);
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .signature-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-align: center;
+            height: 75px;
+        }
+
+        .signature-item label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: var(--bw-black);
+        }
+
+        .signature-line {
+            border-bottom: 1.5px solid var(--bw-black);
+            width: 100%;
+            margin-top: auto;
+        }
+
+        .action-buttons-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .btn-download {
+            background: var(--bw-black);
+            color: var(--bw-white);
+            border: 1px solid var(--bw-black);
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-align: center;
+            width: 100%;
+            touch-action: manipulation;
+        }
+
+        .btn-print {
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-align: center;
+            width: 100%;
+            touch-action: manipulation;
+        }
+
+        .btn-copy {
+            background: var(--paper-bg);
+            color: var(--text-main);
+            border: 1px solid var(--card-border);
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.82rem;
+            cursor: pointer;
+            text-align: center;
+            width: 100%;
+            touch-action: manipulation;
+        }
+
+        /* ========================================== */
+        /* شاشة القفل وتسجيل الدخول */
+        /* ========================================== */
+        .lock-screen-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--paper-bg);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 15px;
+        }
+
+        .lock-screen-overlay.hidden {
+            display: none !important;
+        }
+
+        .lock-card {
+            width: 100%;
+            max-width: 380px;
+            background: var(--bw-white);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 30px 24px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+
+        .lock-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--text-main);
+            color: var(--bw-white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin: 0 auto 14px auto;
+        }
+
+        .lock-card h2 {
+            font-size: 1.25rem;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .lock-card p.lock-subtitle {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-bottom: 22px;
+        }
+
+        .lock-input-group {
+            margin-bottom: 14px;
+            text-align: right;
+        }
+
+        .lock-input-group label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .lock-input-group input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--card-border);
+            outline: none;
+            font-size: 0.95rem;
+            background: var(--paper-bg);
+            color: var(--text-main);
+            font-family: 'Tajawal', sans-serif;
+            direction: ltr;
+            text-align: center;
+        }
+
+        .lock-input-group input:focus {
+            border-color: var(--text-main);
+        }
+
+        .lock-btn {
+            width: 100%;
+            background: var(--text-main);
+            color: var(--bw-white);
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            margin-top: 6px;
+            touch-action: manipulation;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .lock-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .lock-spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.4);
+            border-top-color: #fff;
+            border-radius: 50%;
+            display: none;
+            animation: lock-spin 0.7s linear infinite;
+        }
+
+        .lock-btn.loading .lock-spinner {
+            display: inline-block;
+        }
+
+        @keyframes lock-spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .lock-error {
+            margin-top: 14px;
+            font-size: 0.8rem;
+            color: #c0392b;
+            background: #fdecea;
+            border: 1px solid #f5c6cb;
+            border-radius: 8px;
+            padding: 8px 10px;
+            display: none;
+        }
+
+        .lock-error.visible {
+            display: block;
+        }
+
+        .lock-footer-note {
+            margin-top: 18px;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            direction: ltr;
+        }
+
+        @media print {
+            .lock-screen-overlay { display: none !important; }
+            body * { visibility: hidden; }
+            #printable-area, #printable-area * { visibility: visible; }
+            #printable-area { position: absolute; left: 0; top: 0; width: 100%; border: none !important; }
+            .page-two-container { border-top: none !important; }
+            .page-two-container:not(.visible) { display: none !important; }
+            .page-two-container.visible { page-break-before: always !important; break-before: page !important; }
+            .action-buttons-group, .btn-remove-term, .btn-add-term, .calculator-container > *:not(.invoice-wrapper) { display: none !important; }
+            .term-item { border: none !important; padding: 0 !important; margin-bottom: 4px !important; }
+            .term-item textarea { padding: 0 !important; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ========================================== -->
+<!-- شاشة القفل وتسجيل الدخول -->
+<!-- ========================================== -->
+<div class="lock-screen-overlay" id="lock-screen">
+    <div class="lock-card">
+        <div class="lock-icon">🔒</div>
+        <h2>تسجيل الدخول</h2>
+        <p class="lock-subtitle">حاسبة أسعاري 🕶️ — أدخلي بياناتك للمتابعة</p>
+
+        <div class="lock-input-group">
+            <label>رقم الجوال:</label>
+            <input type="tel" id="lock-phone" placeholder="05XXXXXXXX" inputmode="numeric" autocomplete="tel">
+        </div>
+
+        <div class="lock-input-group">
+            <label>الرمز السري (PIN):</label>
+            <input type="text" id="lock-pin" placeholder="ادخلي الرمز السري" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        </div>
+
+        <button type="button" class="lock-btn" id="lock-login-btn">
+            <span class="lock-spinner"></span>
+            <span id="lock-login-btn-text">دخول</span>
+        </button>
+
+        <div class="lock-error" id="lock-error"></div>
+
+        <div class="lock-footer-note">By: @cc.nda</div>
+    </div>
+</div>
+
+<div class="calculator-container" id="calculator-app" style="display:none;">
+
+    <div class="header">
+        <span class="badge">حقيبة التسعير الذكية</span>
+        <h1>حاسبة أسعاري 🕶️</h1>
+        <div class="author">By: @cc.nda</div>
+        <p>عرض سعر تقديري موصى به وفق المعايير المحددة</p>
+    </div>
+
+    <!-- 1. نوع التعاقد -->
+    <div class="section-card">
+        <div class="section-title">1. طبيعة ونوع التعاقد</div>
+        <div class="grid-options" id="contract-type-options">
+            <button type="button" class="option-btn active" data-contract="one-time">
+                مشروع محدد
+                <span class="subtext">تسليم مرة واحدة</span>
+            </button>
+            <button type="button" class="option-btn" data-contract="retainer">
+                عقد شهري مستمر
+                <span class="subtext">إدارة وتغذية مستمرة</span>
+            </button>
+        </div>
+
+        <!-- ساعات العمل المتفق عليها (تعمل مع كافة العقود والخدمات) -->
+        <div id="workingHoursSection" class="working-hours-section" style="margin-top: 12px; margin-bottom: 0;">
+            <label class="section-label">ساعات العمل المتفق عليها</label>
+            <div class="working-hours-options">
+                <label><input type="radio" name="hoursType" value="يومي" onchange="toggleHoursInput()"> يومي</label>
+                <label><input type="radio" name="hoursType" value="أسبوعي" onchange="toggleHoursInput()"> أسبوعي</label>
+                <label><input type="radio" name="hoursType" value="شهري" onchange="toggleHoursInput()"> شهري</label>
+                <label><input type="radio" name="hoursType" value="إجمالي المشروع" onchange="toggleHoursInput()"> إجمالي ساعات المشروع</label>
+            </div>
+            <div id="customHoursInputContainer">
+                <input type="text" id="customHoursText" placeholder="اكتبي التفاصيل أو عدد الساعات (مثال: 15 ساعة أو من 10 ص إلى 2 ظ)..." style="margin-top:0;">
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. مستوى الخبرة -->
+    <div class="section-card">
+        <div class="section-title">2. مستوى الخبرة</div>
+        <div class="grid-options" id="exp-options">
+            <button type="button" class="option-btn active" data-exp="1">🌱 مبتدئة <span class="subtext">0-2 سنة</span></button>
+            <button type="button" class="option-btn" data-exp="1.25">⚡ متوسطة <span class="subtext">2-5 سنوات</span></button>
+            <button type="button" class="option-btn" data-exp="1.5">🎯 محترفة <span class="subtext">5-10 سنوات</span></button>
+            <button type="button" class="option-btn" data-exp="1.8">👑 خبيرة <span class="subtext">+10 سنوات</span></button>
+        </div>
+    </div>
+
+    <!-- 3. الخدمة الأساسية -->
+    <div class="section-card">
+        <div class="section-title">3. الخدمة الأساسية المطلوب تسعيرها</div>
+        <div class="grid-options" id="service-options">
+            <button type="button" class="option-btn active" data-service="management">📊 إدارة حسابات تواصل</button>
+            <button type="button" class="option-btn" data-service="branding">🎨 هوية بصرية وشعار</button>
+            <button type="button" class="option-btn" data-service="social">📱 بوستات سوشيال ميديا</button>
+            <button type="button" class="option-btn" data-service="campaigns">📢 حملات إعلانية</button>
+            <button type="button" class="option-btn" data-service="content">✍️ كتابة محتوى</button>
+            <button type="button" class="option-btn" data-service="photo">📸 جلسات تصوير</button>
+        </div>
+    </div>
+
+    <!-- 4. تفاصيل الخدمة -->
+    <div class="section-card">
+        <div class="section-title">4. تفاصيل وتخصيص الخدمة</div>
+
+        <div id="panel-management" class="dynamic-panel" style="display: block;">
+            <div class="input-group">
+                <label>إجمالي عدد الحسابات المطلوب إدارتها:</label>
+                <input type="number" id="accountsPerPlatform" value="2" min="1" placeholder="مثال: 3">
+            </div>
+            <div class="input-group">
+                <label>تفاصيل المنصات وعدد الحسابات لكل منها:</label>
+                <input type="text" id="platformDistribution" placeholder="مثال: 2 سناب شات + 1 إنستغرام">
+            </div>
+            <div class="input-group">
+                <label>نطاق إدارة المحتوى والتفاعل:</label>
+                <select id="mgmt-scope">
+                    <option value="1">نشر وتنسيق المحتوى المجهز فقط</option>
+                    <option value="1.3">نشر + كتابة كابشن وهاشتاقات + جدول محتوى</option>
+                    <option value="1.6">إدارة كاملة (صناعة محتوى + نشر + جدولة)</option>
+                </select>
+            </div>
+            <label class="checkbox-label">
+                <input type="checkbox" id="mgmt-add-community"> تشمل خدمة العملاء (الرد على الرسائل والتعليقات) (+30%)
+            </label>
+            <label class="checkbox-label">
+                <input type="checkbox" id="mgmt-add-reports"> تشمل تقديم تقرير تحليل أداء شهري ودوري (+20%)
+            </label>
+        </div>
+
+        <div id="panel-branding" class="dynamic-panel">
+            <div class="input-group">
+                <label>نطاق العمل المطلوب:</label>
+                <select id="brandingScope">
+                    <option value="1">تصميم شعار فقط (Logo)</option>
+                    <option value="2.2">هوية بصرية كاملة (شعار + دليل + تطبيقات)</option>
+                    <option value="3">عقد مفتوح / تصميم هويات متعددة</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>عدد الهويات / المفاهيم:</label>
+                <select id="identityCountType" onchange="toggleIdentityCountInput()">
+                    <option value="fixed">عدد محدد</option>
+                    <option value="open">عدد مفتوح / غير محدد</option>
+                </select>
+            </div>
+            <div class="input-group" id="identityCountInputContainer">
+                <input type="text" id="identityCountCustom" placeholder="اكتبي العدد الملاحظ (مثال: 2 مفهوم)">
+            </div>
+            <div class="input-group">
+                <label>تفاصيل وعناصر الهوية المحددة (تطبيقات الهوية):</label>
+                <textarea id="identityRequirementsText" rows="3" placeholder="اكتبي الأصول والعناصر المطلوبة (مثال: شعار، بزنس كارد، أوراق رسمية، غلاف ملف، بروفايل الشركة...)" style="width:100%; padding:11px; border-radius:10px; border:1px solid var(--card-border); font-size:0.9rem; font-family:inherit; color:var(--text-main); resize:vertical;"></textarea>
+            </div>
+        </div>
+
+        <div id="panel-social" class="dynamic-panel">
+            <div class="input-group">
+                <label>عدد البوستات / التصاميم:</label>
+                <input type="number" id="social-count" value="12" min="1">
+            </div>
+            <div class="input-group">
+                <label>نوع المحتوى البصري:</label>
+                <select id="social-type">
+                    <option value="1">تصاميم جرافيك ثابتة</option>
+                    <option value="1.3">مزيج بين الثابت والمتحرك (ريلز)</option>
+                    <option value="1.5">ريلز وموشن جرافيك كامل</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="panel-campaigns" class="dynamic-panel">
+            <div class="input-group">
+                <label>المنصات الإعلانية المستهدفة:</label>
+                <input type="text" id="adPlatforms" placeholder="مثال: تيك توك + سناب شات + جوجل">
+            </div>
+            <div class="input-group">
+                <label>مدة الإدارة والمتابعة للحملة:</label>
+                <select id="adCampaignDuration" onchange="toggleCustomDurationInput()">
+                    <option value="setup_only">إعداد وإطلاق فقط (بدون متابعة)</option>
+                    <option value="2_weeks">إطلاق + متابعة وتحسين لمدة 14 يوم</option>
+                    <option value="1_month">إطلاق + متابعة وتحسين لمدة شهر (30 يوم)</option>
+                    <option value="2_months">إطلاق + متابعة وتحسين لمدة شهرين (60 يوم)</option>
+                    <option value="custom">مدة مخصصة...</option>
+                </select>
+            </div>
+            <div class="input-group" id="customDurationContainer" style="display: none;">
+                <input type="text" id="customDurationText" placeholder="اكتبي المدة المحددة (مثال: 45 يومًا)">
+            </div>
+            <div class="input-group">
+                <label>صناعة وتجهيز المحتوى الإعلاني (Creatives):</label>
+                <label class="checkbox-label" style="margin-top:8px;">
+                    <input type="radio" name="adContentSource" value="client" checked style="width:18px; height:18px; accent-color:var(--text-main);"> التصاميم والفيديوهات جاهزة من العميل
+                </label>
+                <label class="checkbox-label">
+                    <input type="radio" name="adContentSource" value="freelancer" style="width:18px; height:18px; accent-color:var(--text-main);"> يشمل كتابة النصوص وتصميم/مونتاج الإعلانات
+                </label>
+            </div>
+            <div class="input-group" style="background-color:#f9f9f9; padding:10px; border-radius:6px;">
+                <label style="font-size:0.8rem; color:#555; margin-bottom:0;">
+                    📌 <strong>تنويه حقوقي تلقائي:</strong> الميزانية المدفوعة للمنصات الإعلانية لا تشمل أتعاب الإعداد والإدارة الموضحة أعلاه، وتُدفع مباشرة من حساب العميل.
+                </label>
+            </div>
+        </div>
+
+        <div id="panel-content" class="dynamic-panel">
+            <div class="input-group">
+                <label>عدد المنشورات / المقالات:</label>
+                <input type="number" id="content-count" value="10" min="1">
+            </div>
+            <div class="input-group">
+                <label>نوع المحتوى:</label>
+                <select id="content-type">
+                    <option value="1">محتوى تسويقي قصير</option>
+                    <option value="1.25">سكريبتات فيديوهات إعلانية</option>
+                    <option value="1.4">مقالات / ملفات تعريفية</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="panel-photo" class="dynamic-panel">
+            <div class="input-group">
+                <label>عدد المنتجات الرئيسي:</label>
+                <input type="number" id="photo-count" value="5" min="1">
+            </div>
+            <label class="checkbox-label">
+                <input type="checkbox" id="photo-studio"> تتطلب حجز استديو خارجي / مودل
+            </label>
+        </div>
+    </div>
+
+    <!-- 5. الشروط والإضافات -->
+    <div class="section-card">
+        <div class="section-title">5. نوع العميل وشروط التسليم</div>
+        <div class="input-group">
+            <label>حجم ونوع العميل:</label>
+            <select id="client-type">
+                <option value="1">فرد / مشروع ناشئ صغير</option>
+                <option value="1.25">شركة متوسطة / براند محلي معروف</option>
+                <option value="1.5">شركة كبرى / جهة رسمية</option>
+            </select>
+        </div>
+
+        <label class="checkbox-label">
+            <input type="checkbox" id="add-source-files"> تسليم كافة الملفات المصدرية المفتوحة (+250 ر.س)
+        </label>
+        <label class="checkbox-label">
+            <input type="checkbox" id="add-rush"> تسليم مستعجل جداً Express (+25% على السعر)
+        </label>
+    </div>
+
+    <!-- النتيجة -->
+    <div class="result-box">
+        <div class="result-title">السعر التقديري الموصى به للمشروع / العقد</div>
+        <div class="result-price" id="final-price">0 <span class="result-currency">ر.س</span></div>
+        <button type="button" class="export-btn" id="show-invoice-btn">📄 إنشاء واستعراض الفاتورة</button>
+    </div>
+
+    <!-- الفاتورة المنظمة -->
+    <div class="invoice-wrapper" id="invoice-section">
+        <div id="printable-area">
+            
+            <!-- الصفحة الأولى: البيانات المالية -->
+            <div class="page-one-container">
+                <div class="invoice-header">
+                    <h2>فاتورة / عرض سعر</h2>
+                    <p style="font-size: 0.72rem; text-transform: uppercase;">INVOICE & QUOTATION</p>
+                </div>
+
+                <div class="invoice-parties">
+                    <div class="party-box">
+                        <label>فاتورة مصدرة من:</label>
+                        <input type="text" placeholder="اسم مقدم الخدمة" id="issuer-name">
+                    </div>
+                    <div class="party-box">
+                        <label>إلى (العميل):</label>
+                        <input type="text" placeholder="اسم المستفيد من الخدمة / اسم الجهة" id="client-name">
+                    </div>
+                </div>
+
+                <!-- خيار يظهر حصراً مع العقود المستمرة -->
+                <div class="invoice-parties retainer-only" id="retainer-fields-row">
+                    <div class="party-box">
+                        <label>تاريخ بداية العقد:</label>
+                        <input type="text" placeholder="مثال: 2026/08/14" id="contract-date">
+                    </div>
+                    <div class="party-box">
+                        <label>دورية الفاتورة / استحقاق الدفع:</label>
+                        <input type="text" placeholder="مثال: نهاية كل شهر ميلادي" id="payment-schedule">
+                    </div>
+                </div>
+
+                <div>
+                    <div class="invoice-section-title">تفاصيل الخدمة والتكلفة</div>
+                    <div class="summary-list" id="invoice-summary-details"></div>
+                </div>
+
+                <div>
+                    <div class="invoice-section-title">خيارات الدفع (تحويل بنكي)</div>
+                    <div class="payment-box">
+                        <div class="input-group" style="margin-top:0;">
+                            <label style="font-size:0.72rem;">اسم البنك:</label>
+                            <input type="text" placeholder="مثال: مصرف الراجحي" id="bank-name">
+                        </div>
+                        <div class="input-group">
+                            <label style="font-size:0.72rem;">رقم الحساب:</label>
+                            <input type="text" placeholder="XXXX XXXX XXXX" id="bank-account">
+                        </div>
+                        <div class="input-group">
+                            <label style="font-size:0.72rem;">رقم الآيبان (IBAN):</label>
+                            <input type="text" placeholder="SA00 0000 0000 0000 0000 0000" id="bank-iban">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الصفحة الثانية: تظهر فقط عند اختيار "عقد شهري مستمر" -->
+            <div class="page-two-container retainer-only" id="page-two">
+                <div class="invoice-section-title">الشروط وبنود الاتفاق عليها</div>
+                <div class="terms-container" id="terms-list">
+                    <div class="term-item">
+                        <textarea rows="1" oninput="autoResize(this)">• يشمل عرض السعر عدد (2) جولات تعديل على النموذج المختار.</textarea>
+                        <button type="button" class="btn-remove-term" onclick="removeTerm(this)">حذف</button>
+                    </div>
+                    <div class="term-item">
+                        <textarea rows="1" oninput="autoResize(this)">• تؤول ملكية المخرجات والملفات للعميل بعد سداد كامل المستحقات المالية.</textarea>
+                        <button type="button" class="btn-remove-term" onclick="removeTerm(this)">حذف</button>
+                    </div>
+                    <div class="term-item">
+                        <textarea rows="1" oninput="autoResize(this)">• يحق لمقدم الخدمة عرض العمل في محفظة أعماله الشخصية للتوثيق والترويج.</textarea>
+                        <button type="button" class="btn-remove-term" onclick="removeTerm(this)">حذف</button>
+                    </div>
+                </div>
+                <button type="button" class="btn-add-term" id="add-term-btn">➕ إضافة بند جديد</button>
+
+                <div class="signature-grid">
+                    <div class="signature-item">
+                        <label>توقيع / اعتماد مقدم الخدمة</label>
+                        <div class="signature-line"></div>
+                    </div>
+                    <div class="signature-item">
+                        <label>توقيع / اعتماد العميل</label>
+                        <div class="signature-line"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="action-buttons-group" id="action-btns">
+            <button type="button" class="btn-print" id="print-direct-btn">🖨️ طباعة الفاتورة / حفظ كـ PDF مباشر</button>
+            <button type="button" class="btn-download" id="download-pdf-btn">📥 تحميل PDF سريع</button>
+            <button type="button" class="btn-copy" id="copy-text-btn">📋 نسخ نص الفاتورة للواتساب</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function removeTerm(btn) {
+        btn.parentElement.remove();
+    }
+
+    function autoResize(textarea) {
+        textarea.style.height = 'auto';
+        textarea.style.height = textarea.scrollHeight + 'px';
+    }
+
+    // إظهار مربع النص الحر بعد اختيار (يومي / أسبوعي / شهري)
+    function toggleHoursInput() {
+        const container = document.getElementById('customHoursInputContainer');
+        if (container) container.classList.add('visible');
+    }
+
+    // إظهار وتخصيص حقل عدد الهويات حسب النوع المختار
+    function toggleIdentityCountInput() {
+        const countType = document.getElementById('identityCountType')?.value;
+        const customInput = document.getElementById('identityCountCustom');
+        if (!customInput) return;
+        if (countType === 'open') {
+            customInput.placeholder = "اكتبي العدد المتوقع شهرياً/سنوياً (مثال: مفتوح - متوقع 5 هويات)";
+        } else {
+            customInput.placeholder = "اكتبي العدد الملاحظ (مثال: 2 مفهوم)";
+        }
+    }
+
+    // إظهار حقل المدة المخصصة للحملات الإعلانية
+    function toggleCustomDurationInput() {
+        const duration = document.getElementById('adCampaignDuration')?.value;
+        const customContainer = document.getElementById('customDurationContainer');
+        if (!customContainer) return;
+        customContainer.style.display = duration === 'custom' ? 'block' : 'none';
+    }
+
+    /* ========================================== */
+    /* شاشة القفل وتسجيل الدخول */
+    /* ========================================== */
+    (function() {
+        const LOGIN_API_URL = 'https://script.google.com/macros/s/AKfycbxnj1N2gjlfUQg6EZO0-yN2ij6XKs8L8cBwJ0FQsXGXw4mxDvl8TEpMQwdSHh-C9vtTOA/exec';
+        const STORAGE_LOGGED_IN = 'calc_auth_logged_in';
+        const STORAGE_DEVICE_ID = 'calc_auth_device_id';
+
+        function getOrCreateDeviceId() {
+            let deviceId = localStorage.getItem(STORAGE_DEVICE_ID);
+            if (!deviceId) {
+                deviceId = 'dev-' + Date.now().toString(36) + '-' + Math.random().toString(36).substring(2, 12);
+                localStorage.setItem(STORAGE_DEVICE_ID, deviceId);
+            }
+            return deviceId;
+        }
+
+        function showCalculator() {
+            const lockScreen = document.getElementById('lock-screen');
+            const app = document.getElementById('calculator-app');
+            if (lockScreen) lockScreen.classList.add('hidden');
+            if (app) app.style.display = 'block';
+        }
+
+        function showLockScreen() {
+            const lockScreen = document.getElementById('lock-screen');
+            const app = document.getElementById('calculator-app');
+            if (lockScreen) lockScreen.classList.remove('hidden');
+            if (app) app.style.display = 'none';
+        }
+
+        function setError(message) {
+            const errorBox = document.getElementById('lock-error');
+            if (!errorBox) return;
+            if (message) {
+                errorBox.textContent = message;
+                errorBox.classList.add('visible');
+            } else {
+                errorBox.textContent = '';
+                errorBox.classList.remove('visible');
+            }
+        }
+
+        function setLoading(isLoading) {
+            const btn = document.getElementById('lock-login-btn');
+            const btnText = document.getElementById('lock-login-btn-text');
+            if (!btn) return;
+            btn.disabled = isLoading;
+            if (isLoading) {
+                btn.classList.add('loading');
+                if (btnText) btnText.textContent = 'جاري التحقق...';
+            } else {
+                btn.classList.remove('loading');
+                if (btnText) btnText.textContent = 'دخول';
+            }
+        }
+
+        const OWNER_PHONE = '0537974728';
+        const OWNER_BYPASS_PIN = 'NA77';
+        const STORAGE_IS_OWNER = 'calc_auth_is_owner';
+        const WRONG_CREDENTIALS_MSG = 'رقم الجوال أو الرمز السري غير صحيح';
+
+        function attemptLogin() {
+            setError('');
+            const phoneInput = document.getElementById('lock-phone');
+            const pinInput = document.getElementById('lock-pin');
+            const phone = phoneInput ? phoneInput.value.trim() : '';
+            const pin = pinInput ? pinInput.value.trim() : '';
+
+            if (!phone || !pin) {
+                setError('يرجى إدخال رقم الجوال والرمز السري.');
+                return;
+            }
+
+            // حالة المالكة: يُسمح بالدخول فوراً فقط عند تطابق رقم الجوال والرمز معاً
+            if (phone === OWNER_PHONE && pin === OWNER_BYPASS_PIN) {
+                localStorage.setItem(STORAGE_LOGGED_IN, 'true');
+                localStorage.setItem(STORAGE_IS_OWNER, 'true');
+                setError('');
+                showCalculator();
+                return;
+            }
+
+            // رفض فوري إذا تطابق أحد بيانات المالكة فقط دون الآخر (رقم صحيح برمز خاطئ، أو رمز المالكة برقم آخر)
+            if (phone === OWNER_PHONE || pin === OWNER_BYPASS_PIN) {
+                setError(WRONG_CREDENTIALS_MSG);
+                return;
+            }
+
+            const deviceId = getOrCreateDeviceId();
+            const params = new URLSearchParams({
+                action: 'login',
+                phone: phone,
+                pin: pin,
+                deviceId: deviceId
+            });
+
+            setLoading(true);
+
+            fetch(`${LOGIN_API_URL}?${params.toString()}`, {
+                method: 'GET',
+                redirect: 'follow'
+            })
+                .then(function(res) {
+                    return res.text();
+                })
+                .then(function(rawText) {
+                    setLoading(false);
+                    let data = null;
+                    try {
+                        data = JSON.parse(rawText);
+                    } catch (parseErr) {
+                        setError('تعذر قراءة استجابة الخادم، يرجى المحاولة مرة أخرى.');
+                        return;
+                    }
+                    if (data && data.success === true) {
+                        localStorage.setItem(STORAGE_LOGGED_IN, 'true');
+                        setError('');
+                        showCalculator();
+                    } else {
+                        const msg = (data && (data.error || data.message)) || WRONG_CREDENTIALS_MSG;
+                        setError(msg);
+                    }
+                })
+                .catch(function() {
+                    setLoading(false);
+                    setError('تعذر الاتصال بالخادم، يرجى التحقق من الإنترنت والمحاولة مجدداً.');
+                });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            getOrCreateDeviceId();
+
+            if (localStorage.getItem(STORAGE_LOGGED_IN) === 'true') {
+                showCalculator();
+            } else {
+                showLockScreen();
+            }
+
+            const loginBtn = document.getElementById('lock-login-btn');
+            if (loginBtn) loginBtn.addEventListener('click', function(e) {
+                if (e) e.preventDefault();
+                attemptLogin();
+            });
+
+            const pinInput = document.getElementById('lock-pin');
+            if (pinInput) pinInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') attemptLogin();
+            });
+
+            const phoneInput = document.getElementById('lock-phone');
+            if (phoneInput) phoneInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') attemptLogin();
+            });
+        });
+    })();
+
+    document.addEventListener("DOMContentLoaded", function() {
+        let currentContract = 'one-time';
+        let currentExp = 1;
+        let currentService = 'management';
+        let calculatedPrice = 0;
+
+        const basePrices = { management: 1000, branding: 700, social: 120, campaigns: 800, content: 70, photo: 150 };
+
+        document.querySelectorAll('.term-item textarea').forEach(el => autoResize(el));
+
+        function bindSelectionGroup(containerId, callback) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            
+            const buttons = container.querySelectorAll('.option-btn');
+            buttons.forEach(btn => {
+                const handleSelect = function(e) {
+                    if (e) e.preventDefault();
+                    buttons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    callback(btn);
+                };
+                
+                btn.addEventListener('click', handleSelect);
+                btn.addEventListener('touchstart', handleSelect, { passive: false });
+            });
+        }
+
+        bindSelectionGroup('contract-type-options', function(el) {
+            currentContract = el.getAttribute('data-contract');
+            toggleRetainerElements();
+            calculatePrice();
+        });
+
+        bindSelectionGroup('exp-options', function(el) {
+            currentExp = parseFloat(el.getAttribute('data-exp'));
+            calculatePrice();
+        });
+
+        bindSelectionGroup('service-options', function(el) {
+            currentService = el.getAttribute('data-service');
+            document.querySelectorAll('.dynamic-panel').forEach(p => p.style.display = 'none');
+            const target = document.getElementById(`panel-${currentService}`);
+            if(target) target.style.display = 'block';
+            calculatePrice();
+        });
+
+        document.querySelectorAll('input, select').forEach(el => {
+            el.addEventListener('input', calculatePrice);
+            el.addEventListener('change', calculatePrice);
+        });
+
+        function toggleRetainerElements() {
+            const retainerElements = document.querySelectorAll('.retainer-only, .retainer-only-block');
+            retainerElements.forEach(el => {
+                if (currentContract === 'retainer') {
+                    el.classList.add('visible');
+                } else {
+                    el.classList.remove('visible');
+                }
+            });
+        }
+
+        function calculatePrice() {
+            let base = basePrices[currentService] || 500;
+            let serviceMultiplier = 1;
+
+            if (currentService === 'management') {
+                const pCount = parseInt(document.getElementById('accountsPerPlatform').value) || 1;
+                const scope = parseFloat(document.getElementById('mgmt-scope').value);
+                let extraFeatures = 1;
+                if (document.getElementById('mgmt-add-community').checked) extraFeatures += 0.3;
+                if (document.getElementById('mgmt-add-reports').checked) extraFeatures += 0.2;
+
+                serviceMultiplier = pCount * scope * extraFeatures;
+            } else if (currentService === 'branding') {
+                const scope = parseFloat(document.getElementById('brandingScope').value);
+                const countType = document.getElementById('identityCountType').value;
+                const countFactor = countType === 'open' ? 1.3 : 1;
+                serviceMultiplier = scope * countFactor;
+            } else if (currentService === 'social') {
+                const count = parseInt(document.getElementById('social-count').value) || 1;
+                const type = parseFloat(document.getElementById('social-type').value);
+                serviceMultiplier = count * type;
+            } else if (currentService === 'campaigns') {
+                const durationMultipliers = { setup_only: 1, '2_weeks': 1.4, '1_month': 1.8, '2_months': 2.4, custom: 1.6 };
+                const durationValue = document.getElementById('adCampaignDuration').value;
+                const durationFactor = durationMultipliers[durationValue] || 1;
+                const contentSource = document.querySelector('input[name="adContentSource"]:checked')?.value;
+                const contentFactor = contentSource === 'freelancer' ? 1.5 : 1;
+                serviceMultiplier = durationFactor * contentFactor;
+            } else if (currentService === 'content') {
+                const count = parseInt(document.getElementById('content-count').value) || 1;
+                const type = parseFloat(document.getElementById('content-type').value);
+                serviceMultiplier = count * type;
+            } else if (currentService === 'photo') {
+                const count = parseInt(document.getElementById('photo-count').value) || 1;
+                const hasStudio = document.getElementById('photo-studio').checked ? 1.4 : 1;
+                serviceMultiplier = count * hasStudio;
+            }
+
+            const clientFactor = parseFloat(document.getElementById('client-type').value);
+            let total = base * serviceMultiplier * currentExp * clientFactor;
+
+            if (currentContract === 'retainer') { total = total * 0.9; }
+            if (document.getElementById('add-source-files').checked) { total += 250; }
+            if (document.getElementById('add-rush').checked) { total *= 1.25; }
+
+            calculatedPrice = Math.round(total / 10) * 10;
+            document.getElementById('final-price').innerHTML = `${calculatedPrice.toLocaleString('ar-SA')} <span class="result-currency">ر.س</span>`;
+        }
+
+        calculatePrice();
+        toggleRetainerElements();
+
+        document.getElementById('add-term-btn').addEventListener('click', function() {
+            const container = document.getElementById('terms-list');
+            const div = document.createElement('div');
+            div.className = 'term-item';
+            div.innerHTML = `
+                <textarea rows="1" placeholder="• اكتب البند الجديد هنا..." oninput="autoResize(this)"></textarea>
+                <button type="button" class="btn-remove-term" onclick="removeTerm(this)">حذف</button>
+            `;
+            container.appendChild(div);
+            const newTextarea = div.querySelector('textarea');
+            newTextarea.focus();
+        });
+
+        const invoiceSection = document.getElementById('invoice-section');
+        const showBtn = document.getElementById('show-invoice-btn');
+
+        showBtn.addEventListener('click', function(e) {
+            if(e) e.preventDefault();
+            const activeServiceEl = document.querySelector('#service-options .option-btn.active');
+            const activeService = activeServiceEl ? activeServiceEl.innerText.trim() : 'خدمة مخصصة';
+
+            let extraDetails = '';
+            if (currentService === 'management') {
+                const totalAccounts = document.getElementById('accountsPerPlatform')?.value || '1';
+                const distributionText = document.getElementById('platformDistribution')?.value.trim();
+                extraDetails = `<div>• <strong>عدد الحسابات الإجمالي:</strong> ${totalAccounts} حساب/حسابات</div>`;
+                if (distributionText) {
+                    extraDetails += `<div>• <strong>تفاصيل المنصات والحسابات:</strong> ${distributionText}</div>`;
+                }
+            } else if (currentService === 'branding') {
+                const scopeSelect = document.getElementById('brandingScope');
+                const scopeText = scopeSelect?.options[scopeSelect.selectedIndex]?.text || '';
+                const countType = document.getElementById('identityCountType')?.value;
+                const customCount = document.getElementById('identityCountCustom')?.value.trim();
+                const requirementsText = document.getElementById('identityRequirementsText')?.value.trim();
+
+                extraDetails = `<div>• <strong>نطاق عمل الهوية:</strong> ${scopeText}</div>`;
+                if (countType === 'open') {
+                    extraDetails += `<div>• <strong>عدد الهويات:</strong> عدد مفتوح${customCount ? ' &rlm;(' + customCount + ')' : ''}</div>`;
+                } else if (customCount) {
+                    extraDetails += `<div>• <strong>عدد الهويات/المفاهيم:</strong> ${customCount}</div>`;
+                }
+                if (requirementsText) {
+                    extraDetails += `<div>• <strong>عناصر وتطبيقات الهوية المطلوبة:</strong> ${requirementsText}</div>`;
+                }
+            } else if (currentService === 'campaigns') {
+                const platforms = document.getElementById('adPlatforms')?.value.trim() || 'غير محددة';
+                const durationSelect = document.getElementById('adCampaignDuration');
+                const selectedDurationText = durationSelect?.options[durationSelect.selectedIndex]?.text || '';
+                const customDuration = document.getElementById('customDurationText')?.value.trim();
+                const contentSource = document.querySelector('input[name="adContentSource"]:checked')?.value;
+                const contentText = contentSource === 'freelancer'
+                    ? 'شامل تجهيز وصناعة المحتوى الإعلاني (تصاميم/فيديوهات/نصوص)'
+                    : 'المحتوى الإعلاني جاهز ومُقدم من العميل';
+
+                let durationDisplay = selectedDurationText;
+                if (durationSelect?.value === 'custom' && customDuration) {
+                    durationDisplay = `إطلاق + متابعة لمدة &rlm;(${customDuration})`;
+                }
+
+                extraDetails = `
+                    <div>• <strong>المنصات الإعلانية:</strong> ${platforms}</div>
+                    <div>• <strong>نطاق مدة الحملة:</strong> ${durationDisplay}</div>
+                    <div>• <strong>تجهيز الإعلانات:</strong> ${contentText}</div>
+                    <div>• <strong>ملاحظة الميزانية:</strong> الأتعاب أعلاه لإعداد وإدارة الحملة فقط، وتُدفع ميزانية الإعلانات المباشرة من العميل.</div>
+                `;
+            }
+
+            // إضافة تفاصيل ساعات العمل المتفق عليها (تعمل مع كافة العقود)
+            const hoursType = document.querySelector('input[name="hoursType"]:checked')?.value;
+            const hoursText = document.getElementById('customHoursText')?.value.trim();
+            if (hoursType && hoursText) {
+                if (hoursType === 'إجمالي المشروع') {
+                    extraDetails += `<div>• <strong>ساعات العمل المتفق عليها:</strong> ${hoursText} &rlm;(إجمالي تقديري للمشروع)</div>`;
+                } else {
+                    extraDetails += `<div>• <strong>ساعات العمل المتفق عليها:</strong> ${hoursText} &rlm;(${hoursType})</div>`;
+                }
+            }
+
+            document.getElementById('invoice-summary-details').innerHTML = `
+                <div>• <strong>الخدمة المطلوبة:</strong> ${activeService}</div>
+                ${extraDetails}
+                <div>• <strong>طبيعة العقد:</strong> ${currentContract === 'one-time' ? 'مشروع تسليم مرة واحدة' : 'عقد شهري مستمر'}</div>
+                <div style="margin-top: 6px; font-size: 1rem; border-top: 1px solid #000; padding-top: 4px;">
+                    <strong>الإجمالي النهائي: ${calculatedPrice.toLocaleString('ar-SA')} ريال سعودي</strong>
+                </div>
+            `;
+
+            toggleRetainerElements();
+            invoiceSection.classList.add('active');
+            invoiceSection.scrollIntoView({ behavior: 'smooth' });
+            
+            document.querySelectorAll('.term-item textarea').forEach(el => autoResize(el));
+        });
+
+        document.getElementById('print-direct-btn').addEventListener('click', function(e) {
+            if(e) e.preventDefault();
+            window.print();
+        });
+
+        document.getElementById('download-pdf-btn').addEventListener('click', function(e) {
+            if(e) e.preventDefault();
+            const btn = this;
+            const originalText = btn.innerText;
+            btn.innerText = "⏳ جاري المعالجة...";
+
+            const element = document.getElementById('printable-area');
+            const clientName = document.getElementById('client-name').value || 'عميل';
+
+            const opt = {
+                margin:       [8, 8, 8, 8],
+                filename:     `فاتورة_${clientName}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, scrollY: 0 },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak:    { mode: ['css', 'legacy'] }
+            };
+
+            if (typeof html2pdf !== 'undefined') {
+                html2pdf().set(opt).from(element).save().then(() => {
+                    btn.innerText = originalText;
+                }).catch(() => {
+                    btn.innerText = originalText;
+                    window.print();
+                });
+            } else {
+                btn.innerText = originalText;
+                window.print();
+            }
+        });
+
+        document.getElementById('copy-text-btn').addEventListener('click', function(e) {
+            if(e) e.preventDefault();
+            const client = document.getElementById('client-name').value || 'العميل العزيز';
+            const activeServiceEl = document.querySelector('#service-options .option-btn.active');
+            const activeService = activeServiceEl ? activeServiceEl.innerText.trim() : 'خدمة مخصصة';
+            const bank = document.getElementById('bank-name').value;
+            const iban = document.getElementById('bank-iban').value;
+
+            const textToCopy = `مرحباً ${client} 🌸\n\nإليك عرض السعر لـ (${activeService}):\n الإجمالي النهائي: ${calculatedPrice.toLocaleString('ar-SA')} ريال سعودي.\n\n${bank ? 'معلومات التحويل:\nالبنك: ' + bank + '\nالآيبان: ' + iban : ''}\n\nشكراً لك!`;
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    alert("تم نسخ نص عرض السعر بنجاح! يمكنك لصقه في الواتساب الآن.");
+                }).catch(() => {
+                    alert("تعذر النسخ التلقائي، يمكنك استخدام زر الطباعة المباشرة.");
+                });
+            } else {
+                alert("تعذر النسخ التلقائي، يمكنك استخدام زر الطباعة المباشرة.");
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
