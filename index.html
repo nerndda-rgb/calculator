@@ -273,6 +273,8 @@
             margin-bottom: 8px;
             border-right: 4px solid var(--bw-black);
             padding-right: 8px;
+            direction: rtl;
+            unicode-bidi: isolate;
         }
 
         .summary-list {
@@ -1426,7 +1428,7 @@
             if (currentService === 'management') {
                 const totalAccounts = document.getElementById('accountsPerPlatform')?.value || '1';
                 const distributionText = document.getElementById('platformDistribution')?.value.trim();
-                extraDetails = `<div>• <strong>عدد الحسابات الإجمالي:</strong> ${totalAccounts} حساب/حسابات</div>`;
+                extraDetails = `<div>• <strong>عدد الحسابات الإجمالي:</strong> <bdi>${totalAccounts}</bdi> حساب/حسابات</div>`;
                 if (distributionText) {
                     extraDetails += `<div>• <strong>تفاصيل المنصات والحسابات:</strong> ${distributionText}</div>`;
                 }
@@ -1473,7 +1475,7 @@
                 const socialTypeText = socialTypeSelect?.options[socialTypeSelect.selectedIndex]?.text || '';
 
                 extraDetails = `
-                    <div>• <strong>عدد البوستات / التصاميم:</strong> ${socialCount}</div>
+                    <div>• <strong>عدد البوستات / التصاميم:</strong> <bdi>${socialCount}</bdi></div>
                     <div>• <strong>نوع المحتوى البصري:</strong> ${socialTypeText}</div>
                 `;
             } else if (currentService === 'content') {
@@ -1482,14 +1484,14 @@
                 const contentTypeText = contentTypeSelect?.options[contentTypeSelect.selectedIndex]?.text || '';
 
                 extraDetails = `
-                    <div>• <strong>عدد المنشورات / المقالات:</strong> ${contentCount}</div>
+                    <div>• <strong>عدد المنشورات / المقالات:</strong> <bdi>${contentCount}</bdi></div>
                     <div>• <strong>نوع المحتوى:</strong> ${contentTypeText}</div>
                 `;
             } else if (currentService === 'photo') {
                 const photoCount = document.getElementById('photo-count')?.value || '1';
                 const needsStudio = document.getElementById('photo-studio')?.checked;
 
-                extraDetails = `<div>• <strong>عدد المنتجات الرئيسي:</strong> ${photoCount}</div>`;
+                extraDetails = `<div>• <strong>عدد المنتجات الرئيسي:</strong> <bdi>${photoCount}</bdi></div>`;
                 if (needsStudio) {
                     extraDetails += `<div>• <strong>متطلبات إضافية:</strong> تتطلب حجز استديو خارجي / مودل</div>`;
                 }
@@ -1540,7 +1542,7 @@
                 margin:       [8, 8, 8, 8],
                 filename:     `فاتورة_${clientName}.pdf`,
                 image:        { type: 'jpeg', quality: 0.98 },
-                html2canvas:  { scale: 2, useCORS: true, scrollY: 0 },
+                html2canvas:  { scale: 2, useCORS: true, scrollY: 0, letterRendering: true },
                 jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
                 pagebreak:    { mode: ['css', 'legacy'] }
             };
