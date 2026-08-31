@@ -851,10 +851,10 @@
             </div>
             <div class="input-group">
                 <label>نوع المحتوى البصري:</label>
-                <select id="social-type">
-                    <option value="1">تصاميم جرافيك ثابتة</option>
-                    <option value="1.3">مزيج بين الثابت والمتحرك (ريلز)</option>
-                </select>
+                <div class="grid-options" id="social-type-options">
+                    <button type="button" class="option-btn active" data-value="1">تصاميم جرافيك ثابتة</button>
+                    <button type="button" class="option-btn" data-value="1.3">مزيج بين الثابت والمتحرك (ريلز)</button>
+                </div>
             </div>
         </div>
 
@@ -985,7 +985,7 @@
                 </div>
 
                 <div>
-                    <div class="invoice-section-title">خيارات الدفع (تحويل بنكي)</div>
+                    <div class="invoice-section-title">خيارات الدفع - تحويل بنكي</div>
                     <div class="payment-box">
                         <div class="input-group" style="margin-top:0;">
                             <label style="font-size:0.72rem;">اسم البنك:</label>
@@ -996,7 +996,7 @@
                             <input type="text" placeholder="XXXX XXXX XXXX" id="bank-account">
                         </div>
                         <div class="input-group">
-                            <label style="font-size:0.72rem;">رقم الآيبان (IBAN):</label>
+                            <label style="font-size:0.72rem;">رقم الآيبان IBAN:</label>
                             <input type="text" placeholder="SA00 0000 0000 0000 0000 0000" id="bank-iban">
                         </div>
                     </div>
@@ -1418,6 +1418,14 @@
         const invoiceSection = document.getElementById('invoice-section');
         const showBtn = document.getElementById('show-invoice-btn');
 
+        // تشيل أي نص بين قوسين أو علامتي تنصيص عشان الفاتورة النهائية تطلع نظيفة بدون أقواس
+        function stripParens(text) {
+            return String(text || '')
+                .replace(/\s*\([^)]*\)/g, '')
+                .replace(/\s*"[^"]*"/g, '')
+                .trim();
+        }
+
         showBtn.addEventListener('click', function(e) {
             if(e) e.preventDefault();
             const activeServiceEl = document.querySelector('#service-options .option-btn.active');
@@ -1438,7 +1446,7 @@
                 const customCount = document.getElementById('identityCountCustom')?.value.trim();
                 const requirementsText = document.getElementById('identityRequirementsText')?.value.trim();
 
-                extraDetails = `<div>• <strong>نطاق عمل الهوية:</strong> ${scopeText}</div>`;
+                extraDetails = `<div>• <strong>نطاق عمل الهوية:</strong> ${stripParens(scopeText)}</div>`;
                 if (countType === 'open') {
                     extraDetails += `<div>• <strong>عدد الهويات:</strong> عدد مفتوح${customCount ? ' (' + customCount + ')' : ''}</div>`;
                 } else if (customCount) {
@@ -1459,7 +1467,7 @@
 
                 let durationDisplay = selectedDurationText;
                 if (durationSelect?.value === 'custom' && customDuration) {
-                    durationDisplay = `إطلاق + متابعة لمدة (${customDuration})`;
+                    durationDisplay = `إطلاق + متابعة لمدة ${customDuration}`;
                 }
 
                 extraDetails = `
@@ -1475,7 +1483,7 @@
 
                 extraDetails = `
                     <div>• <strong>عدد البوستات / التصاميم:</strong> <bdi>${socialCount}</bdi></div>
-                    <div>• <strong>نوع المحتوى البصري:</strong> ${socialTypeText}</div>
+                    <div>• <strong>نوع المحتوى البصري:</strong> ${stripParens(socialTypeText)}</div>
                 `;
             } else if (currentService === 'content') {
                 const contentCount = document.getElementById('content-count')?.value || '1';
