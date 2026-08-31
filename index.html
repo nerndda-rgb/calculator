@@ -292,7 +292,7 @@
 
         .summary-list > div {
             direction: rtl;
-            unicode-bidi: plaintext;
+            unicode-bidi: isolate;
             margin-bottom: 6px;
         }
 
@@ -1038,8 +1038,11 @@
         </div>
 
         <div class="action-buttons-group" id="action-btns">
-            <button type="button" class="btn-print" id="print-direct-btn">🖨️ طباعة الفاتورة / حفظ كـ PDF مباشر</button>
+            <button type="button" class="btn-print" id="print-direct-btn">🖨️ طباعة الفاتورة / حفظ كـ PDF مباشر (الطريقة الموصى بها)</button>
             <button type="button" class="btn-download" id="download-pdf-btn">📥 تحميل PDF سريع</button>
+            <div style="font-size:0.72rem; color:var(--text-muted); text-align:center; margin-top:-6px; margin-bottom:4px;">
+                ⚠️ زر "تحميل PDF سريع" أحياناً يشوّه شكل النصوص العربية والأقواس، استخدمي زر "طباعة / حفظ مباشر" الأخضر فوق لنتيجة مضمونة دائماً.
+            </div>
             <button type="button" class="btn-copy" id="copy-text-btn">📋 نسخ نص الفاتورة للواتساب</button>
         </div>
     </div>
