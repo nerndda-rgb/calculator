@@ -1102,6 +1102,7 @@
             const app = document.getElementById('calculator-app');
             if (lockScreen) lockScreen.classList.add('hidden');
             if (app) app.style.display = 'block';
+            startIdleWatcher();
         }
 
         function showLockScreen() {
@@ -1109,6 +1110,7 @@
             const app = document.getElementById('calculator-app');
             if (lockScreen) lockScreen.classList.remove('hidden');
             if (app) app.style.display = 'none';
+            stopIdleWatcher();
         }
 
         function setError(message) {
@@ -1141,6 +1143,52 @@
         const OWNER_BYPASS_PIN = 'NA77';
         const STORAGE_IS_OWNER = 'calc_auth_is_owner';
         const WRONG_CREDENTIALS_MSG = 'رقم الجوال أو الرمز السري غير صحيح';
+
+        const STORAGE_LAST_ACTIVITY = 'calc_auth_last_activity';
+        const IDLE_TIMEOUT_MS = 30 * 60 * 1000; // 30 دقيقة
+        let idleCheckIntervalId = null;
+        let lastActivityWriteTime = 0;
+
+        function markActivityNow() {
+            const now = Date.now();
+            // نكتب بحد أقصى مرة كل 5 ثواني تفادياً لكثرة الكتابة في localStorage
+            if (now - lastActivityWriteTime > 5000) {
+                lastActivityWriteTime = now;
+                localStorage.setItem(STORAGE_LAST_ACTIVITY, String(now));
+            }
+        }
+
+        function isSessionExpired() {
+            const lastActivity = parseInt(localStorage.getItem(STORAGE_LAST_ACTIVITY) || '0', 10);
+            if (!lastActivity) return false;
+            return (Date.now() - lastActivity) > IDLE_TIMEOUT_MS;
+        }
+
+        function logoutDueToInactivity() {
+            localStorage.removeItem(STORAGE_LOGGED_IN);
+            stopIdleWatcher();
+            showLockScreen();
+        }
+
+        function startIdleWatcher() {
+            markActivityNow();
+            ['mousemove', 'keydown', 'click', 'touchstart', 'scroll'].forEach(function(evt) {
+                document.addEventListener(evt, markActivityNow, { passive: true });
+            });
+            if (idleCheckIntervalId) clearInterval(idleCheckIntervalId);
+            idleCheckIntervalId = setInterval(function() {
+                if (isSessionExpired()) {
+                    logoutDueToInactivity();
+                }
+            }, 30 * 1000); // فحص كل 30 ثانية
+        }
+
+        function stopIdleWatcher() {
+            if (idleCheckIntervalId) {
+                clearInterval(idleCheckIntervalId);
+                idleCheckIntervalId = null;
+            }
+        }
 
         function attemptLogin() {
             setError('');
@@ -1213,9 +1261,10 @@
         document.addEventListener('DOMContentLoaded', function() {
             getOrCreateDeviceId();
 
-            if (localStorage.getItem(STORAGE_LOGGED_IN) === 'true') {
+            if (localStorage.getItem(STORAGE_LOGGED_IN) === 'true' && !isSessionExpired()) {
                 showCalculator();
             } else {
+                localStorage.removeItem(STORAGE_LOGGED_IN);
                 showLockScreen();
             }
 
