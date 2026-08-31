@@ -853,8 +853,7 @@
                 <label>نوع المحتوى البصري:</label>
                 <select id="social-type">
                     <option value="1">تصاميم جرافيك ثابتة</option>
-                    <option value="1.3">مزيج بين الثابت والمتحرك "ريلز"</option>
-                    <option value="1.5">ريلز وموشن جرافيك كامل</option>
+                    <option value="1.3">مزيج بين الثابت والمتحرك (ريلز)</option>
                 </select>
             </div>
         </div>
@@ -986,7 +985,7 @@
                 </div>
 
                 <div>
-                    <div class="invoice-section-title">خيارات الدفع "تحويل بنكي"</div>
+                    <div class="invoice-section-title">خيارات الدفع (تحويل بنكي)</div>
                     <div class="payment-box">
                         <div class="input-group" style="margin-top:0;">
                             <label style="font-size:0.72rem;">اسم البنك:</label>
@@ -997,7 +996,7 @@
                             <input type="text" placeholder="XXXX XXXX XXXX" id="bank-account">
                         </div>
                         <div class="input-group">
-                            <label style="font-size:0.72rem;">رقم الآيبان "IBAN":</label>
+                            <label style="font-size:0.72rem;">رقم الآيبان (IBAN):</label>
                             <input type="text" placeholder="SA00 0000 0000 0000 0000 0000" id="bank-iban">
                         </div>
                     </div>
@@ -1038,11 +1037,8 @@
         </div>
 
         <div class="action-buttons-group" id="action-btns">
-            <button type="button" class="btn-print" id="print-direct-btn">🖨️ طباعة الفاتورة / حفظ كـ PDF مباشر (الطريقة الموصى بها)</button>
+            <button type="button" class="btn-print" id="print-direct-btn">🖨️ طباعة الفاتورة / حفظ كـ PDF مباشر</button>
             <button type="button" class="btn-download" id="download-pdf-btn">📥 تحميل PDF سريع</button>
-            <div style="font-size:0.72rem; color:var(--text-muted); text-align:center; margin-top:-6px; margin-bottom:4px;">
-                ⚠️ زر "تحميل PDF سريع" أحياناً يشوّه شكل النصوص العربية والأقواس، استخدمي زر "طباعة / حفظ مباشر" الأخضر فوق لنتيجة مضمونة دائماً.
-            </div>
             <button type="button" class="btn-copy" id="copy-text-btn">📋 نسخ نص الفاتورة للواتساب</button>
         </div>
     </div>
@@ -1444,7 +1440,7 @@
 
                 extraDetails = `<div>• <strong>نطاق عمل الهوية:</strong> ${scopeText}</div>`;
                 if (countType === 'open') {
-                    extraDetails += `<div>• <strong>عدد الهويات:</strong> عدد مفتوح${customCount ? ' "' + customCount + '"' : ''}</div>`;
+                    extraDetails += `<div>• <strong>عدد الهويات:</strong> عدد مفتوح${customCount ? ' (' + customCount + ')' : ''}</div>`;
                 } else if (customCount) {
                     extraDetails += `<div>• <strong>عدد الهويات/المفاهيم:</strong> ${customCount}</div>`;
                 }
@@ -1463,7 +1459,7 @@
 
                 let durationDisplay = selectedDurationText;
                 if (durationSelect?.value === 'custom' && customDuration) {
-                    durationDisplay = `إطلاق + متابعة لمدة "${customDuration}"`;
+                    durationDisplay = `إطلاق + متابعة لمدة (${customDuration})`;
                 }
 
                 extraDetails = `
@@ -1505,9 +1501,9 @@
             const hoursText = document.getElementById('customHoursText')?.value.trim();
             if (hoursType && hoursText) {
                 if (hoursType === 'إجمالي المشروع') {
-                    extraDetails += `<div>• <strong>ساعات العمل المتفق عليها:</strong> ${hoursText} "إجمالي تقديري للمشروع"</div>`;
+                    extraDetails += `<div>• <strong>ساعات العمل المتفق عليها:</strong> ${hoursText} (إجمالي تقديري للمشروع)</div>`;
                 } else {
-                    extraDetails += `<div>• <strong>ساعات العمل المتفق عليها:</strong> ${hoursText} "${hoursType}"</div>`;
+                    extraDetails += `<div>• <strong>ساعات العمل المتفق عليها:</strong> ${hoursText} (${hoursType})</div>`;
                 }
             }
 
@@ -1550,34 +1546,14 @@
 
         document.getElementById('download-pdf-btn').addEventListener('click', function(e) {
             if(e) e.preventDefault();
-            const btn = this;
-            const originalText = btn.innerText;
-            btn.innerText = "⏳ جاري المعالجة...";
-
-            const element = document.getElementById('printable-area');
-            const clientName = document.getElementById('client-name').value || 'عميل';
-
-            const opt = {
-                margin:       [8, 8, 8, 8],
-                filename:     `فاتورة_${clientName}.pdf`,
-                image:        { type: 'jpeg', quality: 0.98 },
-                html2canvas:  { scale: 2, useCORS: true, scrollY: 0, letterRendering: true },
-                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
-                pagebreak:    { mode: ['css', 'avoid-all'] }
-            };
-
+            const clientNameForFile = document.getElementById('client-name')?.value.trim() || 'عرض_سعر';
+            const originalTitle = document.title;
+            document.title = `فاتورة_${clientNameForFile}`;
             waitForFontsThen(function() {
-                if (typeof html2pdf !== 'undefined') {
-                    html2pdf().set(opt).from(element).save().then(() => {
-                        btn.innerText = originalText;
-                    }).catch(() => {
-                        btn.innerText = originalText;
-                        window.print();
-                    });
-                } else {
-                    btn.innerText = originalText;
-                    window.print();
-                }
+                window.print();
+                setTimeout(function() {
+                    document.title = originalTitle;
+                }, 1000);
             });
         });
 
