@@ -1537,8 +1537,14 @@
 
         document.getElementById('print-direct-btn').addEventListener('click', function(e) {
             if(e) e.preventDefault();
+            const clientNameForFile = document.getElementById('client-name')?.value.trim() || 'عرض_سعر';
+            const originalTitle = document.title;
+            document.title = `فاتورة_${clientNameForFile}`;
             waitForFontsThen(function() {
                 window.print();
+                setTimeout(function() {
+                    document.title = originalTitle;
+                }, 1000);
             });
         });
 
@@ -1555,7 +1561,7 @@
                 margin:       [8, 8, 8, 8],
                 filename:     `فاتورة_${clientName}.pdf`,
                 image:        { type: 'jpeg', quality: 0.98 },
-                html2canvas:  { scale: 2, useCORS: true, scrollY: 0, letterRendering: true },
+                html2canvas:  { scale: 2, useCORS: true, scrollY: 0, letterRendering: true, foreignObjectRendering: true },
                 jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
                 pagebreak:    { mode: ['css', 'avoid-all'] }
             };
