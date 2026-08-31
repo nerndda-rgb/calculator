@@ -1524,9 +1524,19 @@
             document.querySelectorAll('.term-item textarea').forEach(el => autoResize(el));
         });
 
+        function waitForFontsThen(callback) {
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(callback).catch(callback);
+            } else {
+                callback();
+            }
+        }
+
         document.getElementById('print-direct-btn').addEventListener('click', function(e) {
             if(e) e.preventDefault();
-            window.print();
+            waitForFontsThen(function() {
+                window.print();
+            });
         });
 
         document.getElementById('download-pdf-btn').addEventListener('click', function(e) {
@@ -1544,20 +1554,22 @@
                 image:        { type: 'jpeg', quality: 0.98 },
                 html2canvas:  { scale: 2, useCORS: true, scrollY: 0, letterRendering: true },
                 jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
-                pagebreak:    { mode: ['css', 'legacy'] }
+                pagebreak:    { mode: ['css', 'avoid-all'] }
             };
 
-            if (typeof html2pdf !== 'undefined') {
-                html2pdf().set(opt).from(element).save().then(() => {
-                    btn.innerText = originalText;
-                }).catch(() => {
+            waitForFontsThen(function() {
+                if (typeof html2pdf !== 'undefined') {
+                    html2pdf().set(opt).from(element).save().then(() => {
+                        btn.innerText = originalText;
+                    }).catch(() => {
+                        btn.innerText = originalText;
+                        window.print();
+                    });
+                } else {
                     btn.innerText = originalText;
                     window.print();
-                });
-            } else {
-                btn.innerText = originalText;
-                window.print();
-            }
+                }
+            });
         });
 
         document.getElementById('copy-text-btn').addEventListener('click', function(e) {
