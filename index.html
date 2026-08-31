@@ -946,7 +946,7 @@
 
     <!-- الفاتورة المنظمة -->
     <div class="invoice-wrapper" id="invoice-section">
-        <div id="printable-area">
+        <div id="printable-area" dir="rtl" lang="ar">
             
             <!-- الصفحة الأولى: البيانات المالية -->
             <div class="page-one-container">
@@ -1467,6 +1467,32 @@
                     <div>• <strong>تجهيز الإعلانات:</strong> ${contentText}</div>
                     <div>• <strong>ملاحظة الميزانية:</strong> الأتعاب أعلاه لإعداد وإدارة الحملة فقط، وتُدفع ميزانية الإعلانات المباشرة من العميل.</div>
                 `;
+            } else if (currentService === 'social') {
+                const socialCount = document.getElementById('social-count')?.value || '1';
+                const socialTypeSelect = document.getElementById('social-type');
+                const socialTypeText = socialTypeSelect?.options[socialTypeSelect.selectedIndex]?.text || '';
+
+                extraDetails = `
+                    <div>• <strong>عدد البوستات / التصاميم:</strong> ${socialCount}</div>
+                    <div>• <strong>نوع المحتوى البصري:</strong> ${socialTypeText}</div>
+                `;
+            } else if (currentService === 'content') {
+                const contentCount = document.getElementById('content-count')?.value || '1';
+                const contentTypeSelect = document.getElementById('content-type');
+                const contentTypeText = contentTypeSelect?.options[contentTypeSelect.selectedIndex]?.text || '';
+
+                extraDetails = `
+                    <div>• <strong>عدد المنشورات / المقالات:</strong> ${contentCount}</div>
+                    <div>• <strong>نوع المحتوى:</strong> ${contentTypeText}</div>
+                `;
+            } else if (currentService === 'photo') {
+                const photoCount = document.getElementById('photo-count')?.value || '1';
+                const needsStudio = document.getElementById('photo-studio')?.checked;
+
+                extraDetails = `<div>• <strong>عدد المنتجات الرئيسي:</strong> ${photoCount}</div>`;
+                if (needsStudio) {
+                    extraDetails += `<div>• <strong>متطلبات إضافية:</strong> تتطلب حجز استديو خارجي / مودل</div>`;
+                }
             }
 
             // إضافة تفاصيل ساعات العمل المتفق عليها (تعمل مع كافة العقود)
