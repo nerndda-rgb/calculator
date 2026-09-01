@@ -1334,6 +1334,14 @@
             calculatePrice();
         });
 
+        let currentSocialType = 1;
+        let currentSocialTypeLabel = 'تصاميم جرافيك ثابتة';
+        bindSelectionGroup('social-type-options', function(el) {
+            currentSocialType = parseFloat(el.getAttribute('data-value'));
+            currentSocialTypeLabel = el.innerText.trim();
+            calculatePrice();
+        });
+
         document.querySelectorAll('input, select').forEach(el => {
             el.addEventListener('input', calculatePrice);
             el.addEventListener('change', calculatePrice);
@@ -1369,7 +1377,7 @@
                 serviceMultiplier = scope * countFactor;
             } else if (currentService === 'social') {
                 const count = parseInt(document.getElementById('social-count').value) || 1;
-                const type = parseFloat(document.getElementById('social-type').value);
+                const type = currentSocialType;
                 serviceMultiplier = count * type;
             } else if (currentService === 'campaigns') {
                 const durationMultipliers = { setup_only: 1, '2_weeks': 1.4, '1_month': 1.8, '2_months': 2.4, custom: 1.6 };
@@ -1478,8 +1486,7 @@
                 `;
             } else if (currentService === 'social') {
                 const socialCount = document.getElementById('social-count')?.value || '1';
-                const socialTypeSelect = document.getElementById('social-type');
-                const socialTypeText = socialTypeSelect?.options[socialTypeSelect.selectedIndex]?.text || '';
+                const socialTypeText = currentSocialTypeLabel;
 
                 extraDetails = `
                     <div>• <strong>عدد البوستات / التصاميم:</strong> <bdi>${socialCount}</bdi></div>
@@ -1554,14 +1561,34 @@
 
         document.getElementById('download-pdf-btn').addEventListener('click', function(e) {
             if(e) e.preventDefault();
-            const clientNameForFile = document.getElementById('client-name')?.value.trim() || 'عرض_سعر';
-            const originalTitle = document.title;
-            document.title = `فاتورة_${clientNameForFile}`;
+            const btn = this;
+            const originalText = btn.innerText;
+            btn.innerText = "⏳ جاري المعالجة...";
+
+            const element = document.getElementById('printable-area');
+            const clientName = document.getElementById('client-name').value || 'عميل';
+
+            const opt = {
+                margin:       [8, 8, 8, 8],
+                filename:     `فاتورة_${clientName}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, scrollY: 0, letterRendering: true },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak:    { mode: ['css', 'avoid-all'] }
+            };
+
             waitForFontsThen(function() {
-                window.print();
-                setTimeout(function() {
-                    document.title = originalTitle;
-                }, 1000);
+                if (typeof html2pdf !== 'undefined') {
+                    html2pdf().set(opt).from(element).save().then(() => {
+                        btn.innerText = originalText;
+                    }).catch(() => {
+                        btn.innerText = originalText;
+                        window.print();
+                    });
+                } else {
+                    btn.innerText = originalText;
+                    window.print();
+                }
             });
         });
 
