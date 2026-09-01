@@ -952,8 +952,8 @@
             <!-- الصفحة الأولى: البيانات المالية -->
             <div class="page-one-container">
                 <div class="invoice-header">
-                    <h2>فاتورة / عرض سعر</h2>
-                    <p style="font-size: 0.72rem; text-transform: uppercase;">INVOICE & QUOTATION</p>
+                    <h2 id="invoice-title-ar">فاتورة</h2>
+                    <p id="invoice-title-en" style="font-size: 0.72rem; text-transform: uppercase;">INVOICE</p>
                 </div>
 
                 <div class="invoice-parties">
@@ -1439,6 +1439,16 @@
             const activeServiceEl = document.querySelector('#service-options .option-btn.active');
             const activeService = activeServiceEl ? activeServiceEl.innerText.trim() : 'خدمة مخصصة';
 
+            const titleArEl = document.getElementById('invoice-title-ar');
+            const titleEnEl = document.getElementById('invoice-title-en');
+            if (currentContract === 'retainer') {
+                if (titleArEl) titleArEl.innerText = 'اتفاقية خدمة شهرية';
+                if (titleEnEl) titleEnEl.innerText = 'MONTHLY SERVICE AGREEMENT';
+            } else {
+                if (titleArEl) titleArEl.innerText = 'فاتورة';
+                if (titleEnEl) titleEnEl.innerText = 'INVOICE';
+            }
+
             let extraDetails = '';
             if (currentService === 'management') {
                 const totalAccounts = document.getElementById('accountsPerPlatform')?.value || '1';
@@ -1569,7 +1579,7 @@
             const clientName = document.getElementById('client-name').value || 'عميل';
 
             const opt = {
-                margin:       [8, 8, 8, 8],
+                margin:       [3, 3, 3, 3],
                 filename:     `فاتورة_${clientName}.pdf`,
                 image:        { type: 'jpeg', quality: 0.98 },
                 html2canvas:  { scale: 2, useCORS: true, scrollY: 0, letterRendering: true },
