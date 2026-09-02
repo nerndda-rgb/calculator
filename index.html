@@ -156,6 +156,7 @@
             border: 1px solid var(--card-border);
             outline: none;
             font-size: 0.9rem;
+            line-height: 1.8;
             background: white;
             color: var(--text-main);
             -webkit-appearance: none;
@@ -693,6 +694,24 @@
             .action-buttons-group, .btn-remove-term, .btn-add-term, .calculator-container > *:not(.invoice-wrapper) { display: none !important; }
             .term-item { border: none !important; padding: 0 !important; margin-bottom: 4px !important; }
             .term-item textarea { padding: 0 !important; }
+        }
+
+        /* نفس تأثير إخفاء أدوات التحرير وقت الطباعة، بس تشتغل أيضاً وقت التصدير عن طريق زر التحميل السريع */
+        body.pdf-exporting .action-buttons-group,
+        body.pdf-exporting .btn-remove-term,
+        body.pdf-exporting .btn-add-term,
+        body.pdf-exporting .calculator-container > *:not(.invoice-wrapper) {
+            display: none !important;
+        }
+
+        body.pdf-exporting .term-item {
+            border: none !important;
+            padding: 0 !important;
+            margin-bottom: 4px !important;
+        }
+
+        body.pdf-exporting .term-item textarea {
+            padding: 0 !important;
         }
     </style>
 </head>
@@ -1587,16 +1606,21 @@
                 pagebreak:    { mode: ['css', 'avoid-all'] }
             };
 
+            document.body.classList.add('pdf-exporting');
+
             waitForFontsThen(function() {
                 if (typeof html2pdf !== 'undefined') {
                     html2pdf().set(opt).from(element).save().then(() => {
                         btn.innerText = originalText;
+                        document.body.classList.remove('pdf-exporting');
                     }).catch(() => {
                         btn.innerText = originalText;
+                        document.body.classList.remove('pdf-exporting');
                         window.print();
                     });
                 } else {
                     btn.innerText = originalText;
+                    document.body.classList.remove('pdf-exporting');
                     window.print();
                 }
             });
